@@ -1,0 +1,15 @@
+{
+  "name": "estagio",
+  "version": "1.0.0",
+  "description": "Controle de dispositivos e histórico de manutenção",
+  "main": "app.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node app.js"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "dependencies": {
+    "mysql2": "^3.24.6"
+  }
+}
