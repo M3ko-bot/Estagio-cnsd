@@ -1,58 +1,84 @@
-const { esc, paraISO, paraBR, hojeISO } = require('./helpers');
+const bancoDAO = require('../controle/bancoDAO');
+const { esc, paraBR } = require('./helpers');
+const { layout } = require('./layout');
 
-async function renderHistorico(dispositivo, historico, mensagem = '') {
+function celulaTexto(texto) {
+  const t = esc(texto);
+  return `
+    <details class="cell expandable">
+      <summary><span class="clamp">${t || '—'}</span></summary>
+      <div class="full">${t || '—'}</div>
+    </details>`;
+}
+
+function celulaImagens(imagens) {
+  if (!imagens.length) {
+    return '<div class="cell media"><span class="empty">—</span></div>';
+  }
+  const [primeira] = imagens;
+  const extras = imagens.length - 1;
+  return `
+    <div class="cell media">
+      <a class="thumb" href="/imagem?id=${primeira.id}" target="_blank"
+         title="Abrir imagem: ${esc(primeira.nome)}">
+        <img src="/imagem?id=${primeira.id}" alt="${esc(primeira.nome)}">
+      </a>
+      ${extras > 0 ? `<span class="badge">+${extras}</span>` : ''}
+    </div>`;
+}
+
+async function renderHistorico(dispositivo, historico, mensagem = '', filtro = '') {
+  const termo = String(filtro || '').trim();
+  const imagens = await bancoDAO.listarImagensPorDispositivo(dispositivo.id);
+
+  const porHistorico = new Map();
+  for (const img of imagens) {
+    if (!porHistorico.has(img.historico_id)) porHistorico.set(img.historico_id, []);
+    porHistorico.get(img.historico_id).push(img);
+  }
+
   const linhas = historico.length
     ? historico.map(h => `
-      <tr>
-        <td>${esc(h.id)}</td>
-        <td>${paraBR(h.data)}</td>
-        <td>${esc(h.relato_usuario)}</td>
-        <td>${esc(h.manutencao)}</td>
-        <td>${esc(h.tecnico)}</td>
-        <td>
-          <a href="/editar-historico?id=${encodeURIComponent(h.id)}">[Editar]</a>
-          <a href="/excluir-historico?id=${encodeURIComponent(h.id)}&dispositivo_id=${dispositivo.id}"
-             onclick="return confirm('Excluir este registro?')">[Excluir]</a>
-        </td>
-      </tr>`).join('')
-    : '<tr><td colspan="6"><em>Sem registros.</em></td></tr>';
+      <div class="maint-row">
+        <div class="cell id">${esc(h.id)}</div>
+        ${celulaTexto(h.relato_usuario)}
+        ${celulaTexto(h.manutencao)}
+        <div class="cell">${paraBR(h.data)}</div>
+        <div class="cell">${esc(h.tecnico) || '—'}</div>
+        ${celulaImagens(porHistorico.get(h.id) || [])}
+        <a class="cell action" href="/editar-historico?id=${encodeURIComponent(h.id)}">Editar</a>
+        <a class="cell action danger"
+           href="/excluir-historico?id=${encodeURIComponent(h.id)}&dispositivo_id=${dispositivo.id}"
+           onclick="return confirm('Excluir este registro?')">Excluir</a>
+      </div>`).join('')
+    : `<div class="empty-state">${termo
+        ? 'Nenhum registro encontrado para a busca.'
+        : 'Nenhuma manutenção registrada ainda.'}</div>`;
 
-  return `
-  <html>
-  <head>
-    <meta charset="UTF-8"><title>Histórico do Dispositivo</title>
-    <style>table{border-collapse:collapse} td,th{border:1px solid #ccc;padding:6px}</style>
-  </head>
-  <body>
-    <h1>Histórico — #${dispositivo.id} ${esc(dispositivo.descricao)}</h1>
-    ${mensagem ? `<p><strong>${esc(mensagem)}</strong></p>` : ''}
+  const body = `
+  <div class="page">
+    <header class="toolbar">
+      <a class="btn btn--wide" href="/nova-manutencao?dispositivo_id=${dispositivo.id}">Cadastrar Nova Manutenção</a>
+      <form class="search" method="GET" action="/historico">
+        <input type="hidden" name="dispositivo_id" value="${dispositivo.id}">
+        <label for="busca">Buscar</label>
+        <input id="busca" type="search" name="q" value="${esc(termo)}"
+               placeholder="Relato, manutenção, técnico ou ID">
+        ${termo ? `<a class="clear" href="/historico?dispositivo_id=${dispositivo.id}">Limpar</a>` : ''}
+        <button class="btn btn-search" type="submit" aria-label="Buscar" title="Buscar">&#8594;</button>
+      </form>
+    </header>
+    <main class="panel">
+      ${mensagem ? `<p class="alert">${esc(mensagem)}</p>` : ''}
+      <div class="panel-head">
+        <p class="panel-context">Dispositivo <strong>#${dispositivo.id}</strong> — ${esc(dispositivo.descricao)}</p>
+        <a class="panel-back" href="/">← Todos os dispositivos</a>
+      </div>
+      <div class="list">${linhas}</div>
+    </main>
+  </div>`;
 
-    <h2>Nova manutenção</h2>
-    <form method="POST" action="/salvar-historico">
-      <input type="hidden" name="dispositivo_id" value="${dispositivo.id}">
-      <p>Data: <input type="date" name="data" value="${hojeISO()}" required></p>
-      <p>Relato do usuário:<br>
-         <textarea name="relato_usuario" rows="3" cols="50" required></textarea></p>
-      <p>Manutenção realizada:<br>
-         <textarea name="manutencao" rows="3" cols="50" required></textarea></p>
-      <p>Técnico: <input type="text" name="tecnico" required></p>
-      <button type="submit">Registrar</button>
-    </form>
-
-    <h2>Registros</h2>
-    <table>
-      <thead>
-        <tr>
-          <th>ID</th><th>Data</th><th>Relato do usuário</th>
-          <th>Manutenção</th><th>Técnico</th><th>Ações</th>
-        </tr>
-      </thead>
-      <tbody>${linhas}</tbody>
-    </table>
-
-    <p><a href="/">← Voltar</a></p>
-  </body>
-  </html>`;
+  return layout('Histórico do Dispositivo', body);
 }
 
 module.exports = renderHistorico;

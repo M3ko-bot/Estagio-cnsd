@@ -9,7 +9,7 @@
 #   1. Instala Node.js, npm e o servidor MariaDB (via apt/dnf/yum/pacman/zypper)
 #   2. Liga o serviço do banco e espera a porta 3306
 #   3. Define a senha do root como "root" (igual ao bancoDAO.js)
-#   4. Importa o criar-banco.sql (banco tdsppi + tabelas)
+#   4. Importa o criar-banco.sql (banco `cnsd manutencoes` + tabelas)
 #   5. Roda o npm install (mysql2)
 #
 set -u
@@ -20,6 +20,12 @@ set -o pipefail
 export PATH="$PATH:/usr/local/sbin:/usr/sbin:/sbin"
 
 PROJ_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# Sobe até achar a raiz do projeto (app.js), funcionando tanto na raiz
+# quanto dentro da pasta install/.
+while [ "$PROJ_DIR" != "/" ] && [ ! -f "$PROJ_DIR/app.js" ]; do
+  PROJ_DIR="$(dirname "$PROJ_DIR")"
+done
+[ -f "$PROJ_DIR/app.js" ] || PROJ_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DB_USER="root"
 DB_PASS="root"
 DB_PORT="3306"
@@ -187,7 +193,7 @@ fi
 info "Importando criar-banco.sql..."
 $MYSQL -u "$DB_USER" -p"$DB_PASS" < "$PROJ_DIR/criar-banco.sql" \
   || die "Falha ao importar o SQL."
-ok "Banco tdsppi e tabelas prontos."
+ok "Banco `cnsd manutencoes` e tabelas prontos."
 
 # ------------------------------------------------------------------- npm ---
 info "Instalando dependências do Node (mysql2)..."

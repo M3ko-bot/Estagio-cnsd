@@ -4,12 +4,23 @@ const pool = mysql.createPool({
   host: 'localhost',
   user: 'root',
   password: 'root',
-  database: 'tdsppi'
+  database: 'cnsd manutencoes'
 });
 
 /* ============ DISPOSITIVOS ============ */
 
-async function listarDispositivos() {
+async function listarDispositivos(filtro = '') {
+  const termo = String(filtro || '').trim();
+  if (termo) {
+    const like = `%${termo}%`;
+    const [rows] = await pool.execute(
+      `SELECT * FROM dispositivos
+        WHERE descricao LIKE ? OR id = ?
+        ORDER BY id`,
+      [like, /^\d+$/.test(termo) ? parseInt(termo, 10) : 0]
+    );
+    return rows;
+  }
   const [rows] = await pool.query('SELECT * FROM dispositivos ORDER BY id');
   return rows;
 }
@@ -41,7 +52,19 @@ async function excluirDispositivo(id) {
 
 /* ============ HISTÓRICO ============ */
 
-async function listarHistorico(dispositivo_id) {
+async function listarHistorico(dispositivo_id, filtro = '') {
+  const termo = String(filtro || '').trim();
+  if (termo) {
+    const like = `%${termo}%`;
+    const [rows] = await pool.execute(
+      `SELECT * FROM historico
+        WHERE dispositivo_id=?
+          AND (id LIKE ? OR relato_usuario LIKE ? OR manutencao LIKE ? OR tecnico LIKE ?)
+        ORDER BY data, id`,
+      [dispositivo_id, like, like, like, like]
+    );
+    return rows;
+  }
   const [rows] = await pool.execute(
     'SELECT * FROM historico WHERE dispositivo_id=? ORDER BY data, id',
     [dispositivo_id]
@@ -98,9 +121,56 @@ async function excluirHistorico(id) {
   await pool.execute('DELETE FROM historico WHERE id=?', [id]);
 }
 
+/* ============ IMAGENS ============ */
+
+async function adicionarImagem(historico_id, nome, mime, dados) {
+  const [result] = await pool.execute(
+    'INSERT INTO imagens (historico_id, nome, mime, dados) VALUES (?, ?, ?, ?)',
+    [historico_id, nome, mime, dados]
+  );
+  return { id: result.insertId, historico_id, nome, mime };
+}
+
+async function listarImagens(historico_id) {
+  const [rows] = await pool.execute(
+    `SELECT id, historico_id, nome, mime, criado_em
+       FROM imagens WHERE historico_id=? ORDER BY id`,
+    [historico_id]
+  );
+  return rows;
+}
+
+async function listarImagensPorDispositivo(dispositivo_id) {
+  const [rows] = await pool.execute(
+    `SELECT i.id, i.historico_id, i.nome, i.mime, i.criado_em
+       FROM imagens i
+       JOIN historico h ON h.id = i.historico_id
+      WHERE h.dispositivo_id=?
+      ORDER BY i.id`,
+    [dispositivo_id]
+  );
+  return rows;
+}
+
+async function buscarImagem(id) {
+  const [rows] = await pool.execute(
+    'SELECT * FROM imagens WHERE id=?', [id]
+  );
+  return rows[0] || null;
+}
+
+async function excluirImagem(id) {
+  const [result] = await pool.execute(
+    'DELETE FROM imagens WHERE id=?', [id]
+  );
+  return result.affectedRows > 0;
+}
+
 module.exports = {
   listarDispositivos, buscarDispositivo, adicionarDispositivo,
   atualizarDispositivo, excluirDispositivo,
   listarHistorico, buscarHistorico, adicionarHistorico,
-  atualizarHistorico, excluirHistorico, proximoIdHistorico
+  atualizarHistorico, excluirHistorico, proximoIdHistorico,
+  adicionarImagem, listarImagens, listarImagensPorDispositivo,
+  buscarImagem, excluirImagem
 };
