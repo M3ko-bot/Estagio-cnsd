@@ -43,8 +43,8 @@ async function renderHistorico(dispositivo, historico, mensagem = '', filtro = '
         <div class="cell id">${esc(h.id)}</div>
         ${celulaTexto(h.relato_usuario)}
         ${celulaTexto(h.manutencao)}
-        <div class="cell">${paraBR(h.data)}</div>
-        <div class="cell">${esc(h.tecnico) || '—'}</div>
+        <div class="cell neutral">${paraBR(h.data)}</div>
+        <div class="cell neutral">${esc(h.tecnico) || '—'}</div>
         ${celulaImagens(porHistorico.get(h.id) || [])}
         <a class="cell action" href="/editar-historico?id=${encodeURIComponent(h.id)}">Editar</a>
         <a class="cell action danger"
@@ -58,7 +58,7 @@ async function renderHistorico(dispositivo, historico, mensagem = '', filtro = '
   const body = `
   <div class="page">
     <header class="toolbar">
-      <a class="btn btn--wide" href="/nova-manutencao?dispositivo_id=${dispositivo.id}">Cadastrar Nova Manutenção</a>
+      <a class="btn btn--wide btn--primary" href="/nova-manutencao?dispositivo_id=${dispositivo.id}">Cadastrar Nova Manutenção</a>
       <form class="search" method="GET" action="/historico">
         <input type="hidden" name="dispositivo_id" value="${dispositivo.id}">
         <label for="busca">Buscar</label>

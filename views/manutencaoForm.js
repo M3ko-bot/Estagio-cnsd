@@ -35,7 +35,7 @@ function renderManutencaoForm(dispositivo, item = null, imagens = [], mensagem =
       <header class="toolbar">
         <a class="btn" href="/historico?dispositivo_id=${dispositivo.id}">&#8592; Voltar</a>
         <div class="toolbar-title">${titulo}</div>
-        <button class="btn btn--submit" type="submit">${editando ? 'Salvar' : 'Registrar'}</button>
+        <button class="btn btn--submit btn--primary" type="submit">${editando ? 'Salvar' : 'Registrar'}</button>
       </header>
       <main class="panel">
         ${mensagem ? `<p class="alert">${esc(mensagem)}</p>` : ''}

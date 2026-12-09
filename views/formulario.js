@@ -25,7 +25,7 @@ async function renderForm(mensagem = '', filtro = '') {
   const body = `
   <div class="page">
     <header class="toolbar">
-      <a class="btn btn--wide" href="/novo-dispositivo">Cadastrar Novo Dispositivo</a>
+      <a class="btn btn--wide btn--primary" href="/novo-dispositivo">Cadastrar Novo Dispositivo</a>
       <form class="search" method="GET" action="/">
         <label for="busca">Buscar</label>
         <input id="busca" type="search" name="q" value="${esc(termo)}"

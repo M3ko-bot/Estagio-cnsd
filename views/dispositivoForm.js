@@ -14,7 +14,7 @@ function renderDispositivoForm(item = null, mensagem = '') {
       <header class="toolbar">
         <a class="btn" href="/">&#8592; Voltar</a>
         <div class="toolbar-title">${titulo}</div>
-        <button class="btn btn--submit" type="submit">${editando ? 'Salvar' : 'Cadastrar'}</button>
+        <button class="btn btn--submit btn--primary" type="submit">${editando ? 'Salvar' : 'Cadastrar'}</button>
       </header>
       <main class="panel">
         ${mensagem ? `<p class="alert">${esc(mensagem)}</p>` : ''}
