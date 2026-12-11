@@ -101,6 +101,25 @@ body{
 ::selection{background:var(--accent);color:var(--navy)}
 a{color:inherit}
 .page{max-width:1240px;margin:0 auto}
+.brandbar{display:flex;align-items:center;margin-bottom:18px}
+.brand{
+  display:inline-flex;align-items:center;gap:14px;
+  text-decoration:none;min-width:0;
+}
+.brand-logo{
+  display:block;width:88px;height:88px;padding:4px;
+  background:#FFFFFF;border:3px solid var(--line);border-radius:10px;
+  object-fit:contain;
+}
+.brand-wordmark{
+  font-size:1.35rem;font-weight:700;letter-spacing:-.01em;
+  color:var(--text);line-height:1.1;
+}
+.brand-wordmark small{
+  display:block;margin-top:4px;
+  font-size:.78rem;font-weight:500;letter-spacing:.02em;color:var(--muted);
+}
+.brand:hover .brand-wordmark{color:var(--accent)}
 .toolbar{display:flex;align-items:stretch;gap:14px;margin-bottom:24px}
 .btn{
   display:inline-flex;align-items:center;justify-content:center;
@@ -329,6 +348,8 @@ a{color:inherit}
   .list{padding-right:8px}
   .btn{min-height:54px}
   .theme-toggle{right:10px;bottom:10px;padding:9px 13px}
+  .brand-logo{width:70px;height:70px}
+  .brand-wordmark{font-size:1.15rem}
 }
 `;
 
@@ -370,6 +391,19 @@ const THEME_SCRIPT = `
   });
 })();`;
 
+function brandBar() {
+  return `
+  <header class="brandbar">
+    <a class="brand" href="/" aria-label="CNSD Manutenções — início">
+      <img class="brand-logo" src="/logo" alt="CNSD — Colégio Nossa Senhora das Dores">
+      <span class="brand-wordmark">
+        Manutenções
+        <small>Controle de dispositivos</small>
+      </span>
+    </a>
+  </header>`;
+}
+
 function layout(title, body, options = {}) {
   const script = options.script ? `<script>${options.script}</script>` : '';
   return `<!DOCTYPE html>
@@ -394,4 +428,4 @@ ${script}
 </html>`;
 }
 
-module.exports = { layout, CSS };
+module.exports = { layout, brandBar, CSS };

@@ -1,5 +1,5 @@
 const { esc } = require('./helpers');
-const { layout } = require('./layout');
+const { layout, brandBar } = require('./layout');
 
 // Formulário único para cadastrar e editar dispositivos.
 // item = null -> cadastro; item preenchido -> edição.
@@ -9,6 +9,7 @@ function renderDispositivoForm(item = null, mensagem = '') {
 
   const body = `
   <div class="page">
+    ${brandBar()}
     <form method="POST" action="${editando ? '/atualizar-dispositivo' : '/salvar-dispositivo'}">
       ${editando ? `<input type="hidden" name="id" value="${item.id}">` : ''}
       <header class="toolbar">

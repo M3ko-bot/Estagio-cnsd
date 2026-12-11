@@ -1,6 +1,6 @@
 const bancoDAO = require('../controle/bancoDAO');
 const { esc } = require('./helpers');
-const { layout } = require('./layout');
+const { layout, brandBar } = require('./layout');
 
 async function renderForm(mensagem = '', filtro = '') {
   const termo = String(filtro || '').trim();
@@ -24,6 +24,7 @@ async function renderForm(mensagem = '', filtro = '') {
 
   const body = `
   <div class="page">
+    ${brandBar()}
     <header class="toolbar">
       <a class="btn btn--wide btn--primary" href="/novo-dispositivo">Cadastrar Novo Dispositivo</a>
       <form class="search" method="GET" action="/">

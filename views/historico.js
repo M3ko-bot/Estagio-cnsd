@@ -1,6 +1,6 @@
 const bancoDAO = require('../controle/bancoDAO');
 const { esc, paraBR } = require('./helpers');
-const { layout } = require('./layout');
+const { layout, brandBar } = require('./layout');
 
 function celulaTexto(texto) {
   const t = esc(texto);
@@ -57,6 +57,7 @@ async function renderHistorico(dispositivo, historico, mensagem = '', filtro = '
 
   const body = `
   <div class="page">
+    ${brandBar()}
     <header class="toolbar">
       <a class="btn btn--wide btn--primary" href="/nova-manutencao?dispositivo_id=${dispositivo.id}">Cadastrar Nova Manutenção</a>
       <form class="search" method="GET" action="/historico">

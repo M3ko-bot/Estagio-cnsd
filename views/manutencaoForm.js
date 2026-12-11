@@ -1,5 +1,5 @@
 const { esc, paraISO, hojeISO } = require('./helpers');
-const { layout } = require('./layout');
+const { layout, brandBar } = require('./layout');
 
 // Formulário único para cadastrar e editar manutenções.
 // item = null -> cadastro; item preenchido -> edição.
@@ -27,6 +27,7 @@ function renderManutencaoForm(dispositivo, item = null, imagens = [], mensagem =
 
   const body = `
   <div class="page">
+    ${brandBar()}
     <form method="POST" action="${editando ? '/atualizar-historico' : '/salvar-historico'}"
           enctype="multipart/form-data">
       ${editando

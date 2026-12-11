@@ -1,4 +1,6 @@
 const { URL } = require('url');
+const fs   = require('fs');
+const path = require('path');
 const bancoDAO        = require('./controle/bancoDAO');
 const { parseMultipart } = require('./controle/multipart');
 const renderForm      = require('./views/formulario');
@@ -8,6 +10,7 @@ const renderManutencaoForm  = require('./views/manutencaoForm');
 
 const MAX_UPLOAD = 15 * 1024 * 1024; // 15 MB por requisição (limite seguro do MySQL)
 const TIPO_IMAGEM = /^image\//i;
+const LOGO = fs.readFileSync(path.join(__dirname, 'assets', 'logo.png'));
 
 function html(res, body, status = 200) {
   res.writeHead(status, { 'Content-Type': 'text/html; charset=utf-8' });
@@ -71,6 +74,15 @@ module.exports = (req, res) => {
   if (req.method === 'GET') {
     (async () => {
       try {
+        if (pathname === '/logo' || pathname === '/logo.png') {
+          res.writeHead(200, {
+            'Content-Type': 'image/png',
+            'Content-Length': LOGO.length,
+            'Cache-Control': 'public, max-age=86400'
+          });
+          return res.end(LOGO);
+        }
+
         if (pathname === '/') {
           const q   = (parsedUrl.searchParams.get('q') || '').trim();
           const msg = (parsedUrl.searchParams.get('msg') || '').trim();
